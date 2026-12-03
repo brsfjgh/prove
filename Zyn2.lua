@@ -83,16 +83,28 @@ local Keybinds = {
 
 local ScriptUnloaded = false
 
-local Remotes = ReplicatedStorage:WaitForChild("Remotes")
-local UpdateBio = Remotes:WaitForChild("UpdateBio")
-local UpdateBioColor = Remotes:WaitForChild("UpdateBioColor")
-local UpdateRPColor = Remotes:WaitForChild("UpdateRPColor")
+local Remotes = ReplicatedStorage:FindFirstChild("Remotes")
+local UpdateBio, UpdateBioColor, UpdateRPColor
+if Remotes then
+    UpdateBio = Remotes:FindFirstChild("UpdateBio")
+    UpdateBioColor = Remotes:FindFirstChild("UpdateBioColor")
+    UpdateRPColor = Remotes:FindFirstChild("UpdateRPColor")
+end
+task.spawn(function()
+    if not Remotes then Remotes = ReplicatedStorage:WaitForChild("Remotes", 15) end
+    if Remotes then
+        if not UpdateBio then UpdateBio = Remotes:WaitForChild("UpdateBio", 5) end
+        if not UpdateBioColor then UpdateBioColor = Remotes:WaitForChild("UpdateBioColor", 5) end
+        if not UpdateRPColor then UpdateRPColor = Remotes:WaitForChild("UpdateRPColor", 5) end
+    end
+end)
 
 local rainbowConnection = nil
 local bioSet = false
 
 local function startRainbow()
     if rainbowConnection then return end
+    if not UpdateBio or not UpdateBioColor or not UpdateRPColor then return end
     if not bioSet then UpdateBio:FireServer("") bioSet = true end
     local accumulatedBio = 0
     local accumulatedRP = 0
@@ -803,6 +815,9 @@ local function loadFile()
 end
 loadFile()
 
+-- FIX 3: ToggleCallbacks declarado antes de refreshKeybindDisplays
+local ToggleCallbacks = {}
+
 local function refreshKeybindDisplays()
     for k, keyCode in pairs(Keybinds) do
         if keyCode and ToggleCallbacks[k] and ToggleCallbacks[k].setKeybind then
@@ -850,7 +865,10 @@ local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "Kim_Dawude"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.IgnoreGuiInset = true
-ScreenGui.Parent = CoreGui
+pcall(function() ScreenGui.Parent = CoreGui end)
+if not ScreenGui.Parent then
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "Main"
@@ -933,8 +951,6 @@ local function createSection(name, order)
     list.SortOrder = Enum.SortOrder.LayoutOrder
     return section
 end
-
-local ToggleCallbacks = {}
 
 local function createToggle(text, parent, callback, order, keybindKey)
     local toggle = Instance.new("Frame")
