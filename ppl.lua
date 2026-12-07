@@ -21,6 +21,8 @@ return {
     "Papanuel0278",
     "Ambxer_lee",
     "Papanuel02791",
+    "Digital_3amm",
+    "Fabrixx0311",
     "Papanuel027799",
     "Papanuel0277",
     "papanuel02789",
