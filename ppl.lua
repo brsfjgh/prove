@@ -9,6 +9,7 @@ return {
     "Rothschild_Y",
     "1s_p1z",
     "aupyiaiumb",
+    "KonjkinoYami",
     "Dan7Infinix",
     "uchsp5",
     "sofiaciaoghizzo",
