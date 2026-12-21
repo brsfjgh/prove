@@ -8,6 +8,7 @@ return {
     "lIIllIllllIIIlIlII",
     "lIIllIllllIIIlIlIl",
     "Poeta_9pm",
+    "iZynex77",
     "tomken101",
     "nixxsteall",
     "nixxsteal",
