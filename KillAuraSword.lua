@@ -4,8 +4,8 @@ local uis=game:GetService("UserInputService")
 local g=Instance.new("ScreenGui",game:GetService("CoreGui"))
 g.ResetOnSpawn=false
 
-local BASE_H = 190    -- altura sin sugerencias
-local SUGGEST_H = 110 -- altura extra cuando hay sugerencias
+local BASE_H = 190   
+local SUGGEST_H = 110 
 
 local function makeDraggable(frame, dragArea, onClick)
 	dragArea = dragArea or frame
@@ -53,7 +53,6 @@ local function makeDraggable(frame, dragArea, onClick)
 	end)
 end
 
--- Main window (altura base, se expande cuando hay sugerencias)
 local f=Instance.new("Frame",g)
 f.Size=UDim2.new(0,220,0,BASE_H)
 f.Position=UDim2.new(0.5,-110,0.5,-BASE_H/2)
@@ -61,7 +60,6 @@ f.BackgroundColor3=Color3.fromRGB(30,30,30)
 f.Active=true
 f.ClipsDescendants=false
 
--- Title
 local t=Instance.new("TextLabel",f)
 t.Size=UDim2.new(1,0,0,25)
 t.BackgroundColor3=Color3.fromRGB(20,20,20)
@@ -72,7 +70,6 @@ t.Font=Enum.Font.GothamBold
 t.Active=true
 makeDraggable(f, t)
 
--- Tab bar
 local tabBar=Instance.new("Frame",f)
 tabBar.Size=UDim2.new(1,0,0,25)
 tabBar.Position=UDim2.new(0,0,0,25)
@@ -97,21 +94,18 @@ targetsTabBtn.TextColor3=Color3.new(1,1,1)
 targetsTabBtn.Font=Enum.Font.GothamBold
 targetsTabBtn.TextScaled=true
 
--- Main content
 local mainContent=Instance.new("Frame",f)
 mainContent.Size=UDim2.new(1,0,1,-50)
 mainContent.Position=UDim2.new(0,0,0,50)
 mainContent.BackgroundTransparency=1
 mainContent.Visible=true
 
--- Targets content
 local targetsContent=Instance.new("Frame",f)
 targetsContent.Size=UDim2.new(1,0,1,-50)
 targetsContent.Position=UDim2.new(0,0,0,50)
 targetsContent.BackgroundTransparency=1
 targetsContent.Visible=false
 
--- Helper para mostrar/ocultar sugerencias y ajustar altura
 local function setSuggestionsVisible(v)
 	sf.Visible = v
 	if v then
@@ -128,7 +122,7 @@ local function switchTab(tab)
 		mainTabBtn.BackgroundColor3 = Color3.fromRGB(60,60,60)
 		targetsTabBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
 	else
-		setSuggestionsVisible(false) -- reset al cambiar a Targets
+		setSuggestionsVisible(false)
 		mainContent.Visible = false
 		targetsContent.Visible = true
 		mainTabBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
@@ -138,7 +132,6 @@ end
 mainTabBtn.MouseButton1Click:Connect(function() switchTab("main") end)
 targetsTabBtn.MouseButton1Click:Connect(function() switchTab("targets") end)
 
--- ON/OFF
 local b=Instance.new("TextButton",mainContent)
 b.Size=UDim2.new(1,0,0,30)
 b.Position=UDim2.new(0,0,0,0)
@@ -148,7 +141,6 @@ b.TextColor3=Color3.new(1,0,0)
 b.Font=Enum.Font.GothamBold
 b.TextScaled=true
 
--- Range input
 local s=Instance.new("TextBox",mainContent)
 s.Size=UDim2.new(1,0,0,30)
 s.Position=UDim2.new(0,0,0,30)
@@ -159,7 +151,6 @@ s.TextScaled=true
 s.Text="15"
 s.ClearTextOnFocus=false
 
--- Range label
 local i=Instance.new("TextLabel",mainContent)
 i.Size=UDim2.new(1,0,0,25)
 i.Position=UDim2.new(0,0,0,60)
@@ -170,7 +161,6 @@ i.TextScaled=true
 i.Text="Range: 15"
 i.TextXAlignment=Enum.TextXAlignment.Center
 
--- Target search
 local ti=Instance.new("TextBox",mainContent)
 ti.Size=UDim2.new(1,0,0,30)
 ti.Position=UDim2.new(0,0,0,85)
@@ -183,7 +173,6 @@ ti.PlaceholderColor3=Color3.fromRGB(150,150,150)
 ti.Text=""
 ti.ClearTextOnFocus=false
 
--- Status
 local ts=Instance.new("TextLabel",mainContent)
 ts.Size=UDim2.new(1,0,0,25)
 ts.Position=UDim2.new(0,0,0,115)
@@ -194,7 +183,6 @@ ts.TextScaled=true
 ts.Text="Targets: none (attack all)"
 ts.TextXAlignment=Enum.TextXAlignment.Center
 
--- Suggestions
 local sf=Instance.new("ScrollingFrame",mainContent)
 sf.Size=UDim2.new(1,0,0,SUGGEST_H)
 sf.Position=UDim2.new(0,0,0,140)
@@ -209,7 +197,6 @@ local uil=Instance.new("UIListLayout",sf)
 uil.Padding=UDim.new(0,2)
 uil.SortOrder=Enum.SortOrder.LayoutOrder
 
--- Targets list
 local targetsList=Instance.new("ScrollingFrame",targetsContent)
 targetsList.Size=UDim2.new(1,0,1,0)
 targetsList.Position=UDim2.new(0,0,0,0)
