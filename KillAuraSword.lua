@@ -1,14 +1,64 @@
 local p=game.Players.LocalPlayer
 local rs=game:GetService("RunService")
+local uis=game:GetService("UserInputService")
 local g=Instance.new("ScreenGui",game:GetService("CoreGui"))
+g.ResetOnSpawn=false
+
+-- Custom drag handler: works with mouse AND touch
+local function makeDraggable(frame, dragArea, onClick)
+	dragArea = dragArea or frame
+	local dragging = false
+	local dragInput, dragStart, startPos
+	local moved = false
+
+	dragArea.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			moved = false
+			dragStart = input.Position
+			startPos = frame.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					if dragging and not moved and onClick then
+						onClick()
+					end
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	dragArea.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	uis.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			local delta = input.Position - dragStart
+			if math.abs(delta.X) > 3 or math.abs(delta.Y) > 3 then
+				moved = true
+			end
+			frame.Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+end
+
+-- Main window
 local f=Instance.new("Frame",g)
 f.Size=UDim2.new(0,220,0,250)
 f.Position=UDim2.new(0.5,-110,0.5,-125)
 f.BackgroundColor3=Color3.fromRGB(30,30,30)
 f.Active=true
-f.Draggable=true
 
--- Title
+-- Title (drag area for main window)
 local t=Instance.new("TextLabel",f)
 t.Size=UDim2.new(1,0,0,25)
 t.BackgroundColor3=Color3.fromRGB(20,20,20)
@@ -16,6 +66,23 @@ t.Text="Kill Aura"
 t.TextColor3=Color3.new(1,1,1)
 t.TextScaled=true
 t.Font=Enum.Font.GothamBold
+t.Active=true
+makeDraggable(f, t)
+
+-- Floating toggle button (left side, vertically centered)
+local tb=Instance.new("TextButton",g)
+tb.Size=UDim2.new(0,70,0,30)
+tb.Position=UDim2.new(0,10,0.5,-15)
+tb.BackgroundColor3=Color3.fromRGB(60,60,60)
+tb.Text="Hide"
+tb.TextColor3=Color3.new(1,1,1)
+tb.Font=Enum.Font.GothamBold
+tb.TextScaled=true
+tb.Active=true
+makeDraggable(tb, nil, function()
+	f.Visible = not f.Visible
+	tb.Text = f.Visible and "Hide" or "Show"
+end)
 
 -- ON/OFF Button
 local b=Instance.new("TextButton",f)
@@ -108,13 +175,11 @@ local function updateSuggestions()
 	end
 
 	local matches = {}
-	-- Prefix matches first
 	for _,plr in ipairs(game.Players:GetPlayers()) do
 		if plr ~= p and plr.Name:lower():sub(1,#search) == search:lower() then
 			table.insert(matches, plr)
 		end
 	end
-	-- If no prefix matches, look for partial matches
 	if #matches == 0 then
 		for _,plr in ipairs(game.Players:GetPlayers()) do
 			if plr ~= p and plr.Name:lower():find(search:lower(),1,true) then
@@ -137,7 +202,6 @@ local function updateSuggestions()
 		return
 	end
 
-	-- Multiple matches -> show options
 	sf.Visible = true
 	ts.Text = "Select a target:"
 	for idx,plr in ipairs(matches) do
@@ -183,7 +247,6 @@ end)
 rs.RenderStepped:Connect(function()
 	if not a then return end
 
-	-- Validate target is still in game
 	if targetPlayer and not targetPlayer.Parent then
 		targetPlayer = nil
 		ts.Text = "Target: None"
